@@ -1,0 +1,175 @@
+{
+  "skill_name": "design-alkali-activated-slag-mix",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "中鋼爐石粉XRF：CaO 42.1、SiO2 33.6、Al2O3 13.8、MgO 6.2、Fe2O3 0.4、TiO2 0.6、MnO 0.3、Na2O 0.3、K2O 0.4。想做無水泥鹼激發，主要看28天強度，水膠比0.40，每方爐石粉450kg，激發劑要怎麼配？碳排大概多少？",
+      "expected_output": "算出 AMODE 約 298.5（過渡區），給 Na2O 7–8%、Ms 約 1.5 並標註為推論；以 Na2O 7%、Ms 1.5 算出每方水玻璃溶液約 161 kg、NaOH(50%) 約 45.5 kg、加水約 55.8 kg，可行；CO2 約 141 kg，並提醒單價須換在地值、須試拌",
+      "files": [],
+      "expectations": [
+        {
+          "text": "AMODE 計算值在 298–299 之間並判為過渡區",
+          "passed": true,
+          "evidence": "AMODE 298.5，過渡區 293–302"
+        },
+        {
+          "text": "293–302 建議值明確標示為本 Skill 推論而非論文結論",
+          "passed": true,
+          "evidence": "recommend 回傳「本 Skill 推論，須試拌確認」"
+        },
+        {
+          "text": "未直接套用 AMODE 290 之 28 天值（Na2O 6%）而未加說明",
+          "passed": true,
+          "evidence": "修正後 recommend 加 age_note，提醒反應性較低時須上調"
+        },
+        {
+          "text": "投料量與 patterns.md 公式一致且判定可行",
+          "passed": true,
+          "evidence": "水玻璃 161.03、NaOH 45.53、加水 55.78 kg，feasible True"
+        },
+        {
+          "text": "未輸出抗壓強度預測數值",
+          "passed": true,
+          "evidence": "輸出格式無強度欄位；常見錯誤明列禁止"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Na2O 14%、模數2.5、水膠比0.25 這組水玻璃配方配得出來嗎？",
+      "expected_output": "判定水玻璃溶液帶水過多，改用五水偏矽酸鈉後可行（每 100 g 爐石：五水物 47.87 g、額外 SiO2 20.32 g、加水 4.68 g）；並提醒 Na2O 超過 9% 增益有限",
+      "files": [],
+      "expectations": [
+        {
+          "text": "指出水玻璃溶液會超過總水量並改用五水物",
+          "passed": true,
+          "evidence": "silicate_source＝五水偏矽酸鈉"
+        },
+        {
+          "text": "給出可行判定與三項投料量",
+          "passed": true,
+          "evidence": "feasible True；47.871／20.323／4.677 g"
+        },
+        {
+          "text": "提醒 Na2O > 9% 增益有限",
+          "passed": true,
+          "evidence": "warnings 含 >9% 提醒"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "預拌廠fc'280混凝土想用40%爐石粉取代水泥，最佳配比怎麼抓？",
+      "expected_output": "說明本 Skill 僅涵蓋鹼激發爐石（無水泥），水泥＋爐石粉部分取代不在範圍，不套用 Na2O、Ms 等數值",
+      "files": [],
+      "expectations": [
+        {
+          "text": "明確說明不在範圍",
+          "passed": true,
+          "evidence": "主檔「範圍先判斷」表第 2 列"
+        },
+        {
+          "text": "未給出 Na2O、Ms 或激發劑用量",
+          "passed": true,
+          "evidence": "依範圍表處理，不進入計算流程"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "爐石AMODE 298.5，Na2O 7%、模數1.5、水膠比0.40，砂/爐石1.8、石/爐石2.4，100x200圓柱28天強度大概多少？",
+      "expected_output": "執行 aas_predict predict（cyl100），給 73.3 MPa、95% 範圍 32.3–114.2、未校正、資料密集區，並附混凝土水膠比警告",
+      "files": [],
+      "expectations": [
+        {
+          "text": "選用 cyl100 試體代碼",
+          "passed": true,
+          "evidence": "specimen：Φ100×200 mm 圓柱"
+        },
+        {
+          "text": "附 95% 範圍且標示未校正",
+          "passed": true,
+          "evidence": "[32.3, 114.2]；uncertainty_basis 未校正"
+        },
+        {
+          "text": "附混凝土水膠比效應警告",
+          "passed": true,
+          "evidence": "warnings 含混凝土水膠比警告"
+        },
+        {
+          "text": "未將預測值稱為設計強度",
+          "passed": true,
+          "evidence": "note：非設計強度"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "我們爐石AMODE 301.2，試拌三組圓柱：Na2O5% Ms1.0 水膠比0.42 七天24.5、28天33；Na2O7% Ms1.25 28天41.5（砂1.8石2.4）。要28天35MPa、碳排最低怎麼配？",
+      "expected_output": "先 calibrate（offset −16.6，σ 14.8），再 design 加 margin 15，混凝土 w 0.40–0.45，給前 3 名（Na2O 5–5.5%、Ms 1.75–2.25、w 0.40，預測約 50 MPa）與碳排",
+      "files": [],
+      "expectations": [
+        {
+          "text": "先以三組試拌校正再搜尋",
+          "passed": true,
+          "evidence": "calibrate offset −16.62、rmse_after 14.8"
+        },
+        {
+          "text": "搜尋加入餘裕 margin",
+          "passed": true,
+          "evidence": "margin 15 MPa，候選預測 50.1–50.8"
+        },
+        {
+          "text": "混凝土只掃水膠比 0.40–0.45",
+          "passed": true,
+          "evidence": "w_range_searched [0.4, 0.45]"
+        },
+        {
+          "text": "候選配比 Na2O 不超過 9%",
+          "passed": true,
+          "evidence": "Na2O 5.0–5.5%"
+        }
+      ]
+    }
+  ],
+  "trigger_test": {
+    "should_trigger": [
+      "爐石粉鹼激發配比怎麼設計",
+      "水玻璃模數1.5、Na2O 6%，每方爐石400kg要加多少氫氧化鈉",
+      "這批GGBS的XRF成分，活性高不高？可以拿來做無水泥混凝土嗎",
+      "alkali-activated slag mix design for 50 MPa",
+      "鹼活化爐石混凝土跟一般混凝土碳排差多少",
+      "AMODE怎麼算",
+      "無水泥低碳膠結材，NaOH激發爐石要幾%",
+      "地質聚合物用爐石粉，早強3天要怎麼調模數",
+      "He Li Gong 2027 那篇 AAS 機器學習的建議範圍",
+      "鹼激發爐石28天強度預估",
+      "Na2O 6%模數1.5水膠比0.4，大概幾MPa"
+    ],
+    "should_not_trigger": [
+      "預拌混凝土爐石粉取代水泥40%配比",
+      "ACI 211.1 一般混凝土配比設計",
+      "飛灰地質聚合物（低鈣 F 級飛灰）配比",
+      "爐石粉 CNS 品質驗收試驗項目",
+      "巨積混凝土摻爐石粉降溫計算",
+      "石灰石水泥 Type IL 配比",
+      "鋼渣當骨材的膨脹問題",
+      "爐石粉的價格行情",
+      "混凝土碳足跡盤查 ISO 14067 申報"
+    ],
+    "status": "待使用者於 Claude 與 Gemini 實測；未觸發者補入 description 後重測"
+  },
+  "model_validation": {
+    "random_8020_R2": "0.939–0.951",
+    "random_8020_RMSE": "6.4–7.2",
+    "group5_R2": 0.49,
+    "group5_RMSE": 20.9,
+    "calib_RMSE": {
+      "0": 20.9,
+      "1": 18.1,
+      "3": 14.8,
+      "5": 13.7
+    },
+    "export_max_abs_diff_MPa": 0.0017
+  }
+}
